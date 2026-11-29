@@ -42,6 +42,8 @@ Create a configuration file based on the following template:
 
 Running `create.sh <configuration.nix>` will prints a UUID, which is the ID of the new container. You can now manage the container with `machinectl`. Before starting the container, you may want to edit the generated configuration file at `/etc/systemd/nspawn/<NAME>.nspawn`. Try `machinectl edit <NAME>`.
 
+The default channel is `<nixpkgs/nixos>`. Use `-c` to select another channel or local checkout, for example `./create.sh -c '<nixos-25.11>' configuration.nix`. Both the nixpkgs root and its `nixos` subdirectory are accepted. The script builds `config.system.build.toplevel` through the NixOS entry point; the package set's `system` attribute is a platform string rather than a derivation.
+
 Things that's not configured by the script but may be desirable:
 - Networking and port forward
 - PrivateUsers & PrivateUsersOwnership. Because we just created our rootfs with the current user as owner, if we want UID namespace, nspawn needs to chown the rootfs. See [systemd.nspawn doc](https://www.freedesktop.org/software/systemd/man/latest/systemd.nspawn.html#PrivateUsersOwnership=)

@@ -38,9 +38,20 @@ info() {
   fi
 }
 
-# Build the initial system derivation first, before creating any directories
+# Resolve channel references and accept either a nixpkgs root or its NixOS entry point.
+CHANNEL_PATH="$CHANNEL"
+if [[ "$CHANNEL" == \<*\> ]]; then
+  CHANNEL_PATH="${CHANNEL#<}"
+  CHANNEL_PATH="$(nix-instantiate --find-file "${CHANNEL_PATH%>}")"
+fi
+if [[ -d "$CHANNEL_PATH/nixos" ]]; then
+  CHANNEL_PATH="$CHANNEL_PATH/nixos"
+fi
+
+# Build the initial system derivation first, before creating any directories.
+# The nixpkgs package set's `system` attribute is a platform string, not a derivation.
 info "Building system from $CONFIG (channel: $CHANNEL)"
-SYSTEM_PATH="$(nix-build "$CHANNEL" -A system -I "nixos-config=$CONFIG" --no-out-link)"
+SYSTEM_PATH="$(nix-build "$CHANNEL_PATH" -A config.system.build.toplevel -I "nixos-config=$CONFIG" --no-out-link)"
 
 # Generate a unique container ID
 CONTAINER_ID="$(uuidgen)"
